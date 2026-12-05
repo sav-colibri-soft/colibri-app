@@ -2,8 +2,8 @@
 // v1.0.1 : './' retiré de la précopie (doublon de index.html, ~6 Mo de moins à la 1re visite).
 // PWA S5a. Ce fichier n'est PAS publié tel quel : build.py --web le copie en web/sw.js en
 // remplaçant les deux repères :
-//   6.30.1362  → version de package.json (ex. 6.30.1335)
-//   df1b5ac1271404a8ffc9e80f2e61cd668b66a3ba6a4bebbb4be48e3245fae271 → SHA-256 de web/index.html (détecte une republication au même numéro)
+//   6.30.1364  → version de package.json (ex. 6.30.1335)
+//   9da7c9ec3727d58044a2ff599ac9651bf296067f33296f49eb8a19b13d907455 → SHA-256 de web/index.html (détecte une republication au même numéro)
 // Tout changement de l'un ou de l'autre change sw.js octet pour octet → le navigateur installe
 // le nouveau gardien EN ATTENTE ; Colibri (webshim) affiche alors le bandeau
 // « Une nouvelle version de Colibri est prête » et n'active qu'au clic (message SKIP_WAITING).
@@ -21,8 +21,8 @@
 
 'use strict';
 
-var VERSION    = '6.30.1362';
-var EMPREINTE  = 'df1b5ac1271404a8ffc9e80f2e61cd668b66a3ba6a4bebbb4be48e3245fae271';
+var VERSION    = '6.30.1364';
+var EMPREINTE  = '9da7c9ec3727d58044a2ff599ac9651bf296067f33296f49eb8a19b13d907455';
 var CACHE      = 'colibri-' + VERSION + '-' + EMPREINTE.slice(0, 12);
 // './' n'est PAS précopié : une navigation est toujours servie par 'index.html' (voir fetch),
 // ce qui évite de télécharger deux fois les ~6 Mo de Colibri à la première visite.
