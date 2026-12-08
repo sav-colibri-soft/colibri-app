@@ -1,9 +1,15 @@
-// === scripts/web-sw.js — source du GARDIEN HORS LIGNE de Colibri web (v1.0.1) — 01/12/2026 ===
+// === scripts/web-sw.js — source du GARDIEN HORS LIGNE de Colibri web (v1.0.2) — 08/12/2026 ===
+// v1.0.2 : la RACINE de l'application (« /app/ », « /app/?… »), demandée autrement qu'en navigation, est
+//          servie par 'index.html' en cache comme une navigation. Constat JD 08/12 : à chaque ouverture,
+//          en ligne comme hors ligne, Chrome demandait « /app/ » hors navigation (vérification hors ligne
+//          de l'application installable) → absent du cache depuis v1.0.1 → réseau → « The FetchEvent for
+//          https://colibri-soft.com/app/ resulted in a network error » + « Failed to fetch » (ligne 62).
+//          Les ouvertures réelles n'étaient pas touchées (navigation → 'index.html'). Aucune précopie en plus.
 // v1.0.1 : './' retiré de la précopie (doublon de index.html, ~6 Mo de moins à la 1re visite).
 // PWA S5a. Ce fichier n'est PAS publié tel quel : build.py --web le copie en web/sw.js en
 // remplaçant les deux repères :
-//   6.30.1383  → version de package.json (ex. 6.30.1335)
-//   87624633ddf6f121b90822c01c02e3a17a5a92b17d60ec21e708f6a5c58b1889 → SHA-256 de web/index.html (détecte une republication au même numéro)
+//   6.30.1385  → version de package.json (ex. 6.30.1335)
+//   0bc44e8a2265e58e8b5d36bd93d7a6bf25a11729f54b88ca96f1d326ac823c23 → SHA-256 de web/index.html (détecte une republication au même numéro)
 // Tout changement de l'un ou de l'autre change sw.js octet pour octet → le navigateur installe
 // le nouveau gardien EN ATTENTE ; Colibri (webshim) affiche alors le bandeau
 // « Une nouvelle version de Colibri est prête » et n'active qu'au clic (message SKIP_WAITING).
@@ -21,8 +27,8 @@
 
 'use strict';
 
-var VERSION    = '6.30.1383';
-var EMPREINTE  = '87624633ddf6f121b90822c01c02e3a17a5a92b17d60ec21e708f6a5c58b1889';
+var VERSION    = '6.30.1385';
+var EMPREINTE  = '0bc44e8a2265e58e8b5d36bd93d7a6bf25a11729f54b88ca96f1d326ac823c23';
 var CACHE      = 'colibri-' + VERSION + '-' + EMPREINTE.slice(0, 12);
 // './' n'est PAS précopié : une navigation est toujours servie par 'index.html' (voir fetch),
 // ce qui évite de télécharger deux fois les ~6 Mo de Colibri à la première visite.
@@ -56,8 +62,10 @@ self.addEventListener('fetch', function(e){
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== self.location.origin) return;
   var nav = (req.mode === 'navigate');
+  // v1.0.2 — racine de la portée (« ./ », avec ou sans paramètres) = la même page que 'index.html'
+  var racine = (new URL(req.url).pathname === new URL('./', self.registration.scope).pathname);
   e.respondWith(caches.open(CACHE).then(function(c){
-    var cle = nav ? 'index.html' : req;
+    var cle = (nav || racine) ? 'index.html' : req;
     return c.match(cle, { ignoreSearch: true }).then(function(r){
       return r || fetch(req);
     });
